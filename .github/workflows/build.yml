@@ -16,11 +16,10 @@ jobs:
           gradle-version: "8.9"
       - name: Unpack project
         run: |
-          Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
-          echo "zip: $Z"
-          test -n "$Z" || { echo "no .zip found in the repo"; exit 1; }
-          mkdir proj
-          unzip -q "$Z" -d proj
+          ls -l
+          base64 -d runlet-project.b64 > project.zip
+          sha256sum project.zip
+          unzip -q project.zip -d proj
           ls proj
       - run: gradle --no-daemon assembleDebug
         working-directory: proj
