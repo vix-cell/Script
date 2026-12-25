@@ -7,16 +7,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: |
+      - name: Unpack project
+        run: |
+          Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+          echo "zip: $Z"
+          test -n "$Z" || { echo "no .zip found in the repo"; exit 1; }
           mkdir proj
-          unzip -q runlet-project.zip -d proj
+          unzip -q "$Z" -d proj
+          ls proj
       - run: gradle --no-daemon assembleDebug
         working-directory: proj
       - uses: actions/upload-artifact@v4
