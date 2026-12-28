@@ -17,7 +17,11 @@ jobs:
       - name: Unpack project
         run: |
           ls -l
-          base64 -d runlet-project.b64 > project.zip
+          shopt -s nullglob
+          files=(runlet-project*.b64 runlet-project*.txt)
+          B64="${files[0]}"
+          test -n "$B64" || { echo "no runlet-project b64 file in repo root"; exit 1; }
+          base64 -d "$B64" > project.zip
           sha256sum project.zip
           unzip -q project.zip -d proj
           ls proj
